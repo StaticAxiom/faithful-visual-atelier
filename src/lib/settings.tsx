@@ -30,7 +30,7 @@ export const SETTINGS_KEY = "infinite.settings.v1";
 export function parseSettings(raw: unknown): Settings {
   const s = { ...DEFAULT_SETTINGS };
   if (!raw || typeof raw !== "object") return s;
-  const r = raw as Record<string, unknown>;
+  const r = raw as Partial<Record<keyof Settings, unknown>>;
   if (r.units === "SI" || r.units === "imperial") s.units = r.units;
   if (r.temperature === "K" || r.temperature === "C" || r.temperature === "F") s.temperature = r.temperature;
   if (typeof r.precision === "number" && Number.isFinite(r.precision))
