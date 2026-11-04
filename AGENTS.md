@@ -8,3 +8,9 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Architecture
+- Shared UI lives in `src/components/infinite/` (AppShell, primitives); pages compose these instead of duplicating layout. Why: one consistent instrument-panel look.
+- Browser persistence goes through `useLocalStorage` with a `parse*` validator per key. Why: hydration-safe and tolerant of corrupt stored data.
+- Material entries are sample data with an open `properties` map keyed by `PropertyKey`. Why: new physical properties can be added without reshaping records.
+- This web app is an interface prototype only; no physics/simulation code belongs here. Why: the game engine is planned separately (Python/Panda3D/Bullet).
