@@ -56,8 +56,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const el = document.documentElement;
-    el.dataset.density = settings.density;
-    el.dataset.reduceMotion = String(settings.reduceMotion);
+    el.dataset["density"] = settings.density;
+    el.dataset["reduceMotion"] = String(settings.reduceMotion);
   }, [settings.density, settings.reduceMotion]);
 
   return (

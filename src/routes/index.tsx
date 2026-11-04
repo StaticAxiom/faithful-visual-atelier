@@ -48,12 +48,12 @@ function Home() {
       </section>
 
       <section className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border md:grid-cols-4">
-        {[
+        {([
           ["Build", "0.1.0-proto"],
           ["Phase", "1 · Interface"],
           ["Sample materials", String(MATERIALS.length)],
           ["Simulation", "Not implemented"],
-        ].map(([l, v]) => (
+        ] as const).map(([l, v]) => (
           <div key={l} className="bg-surface p-4"><Readout label={l} value={v} /></div>
         ))}
       </section>

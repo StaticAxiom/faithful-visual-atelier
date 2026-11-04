@@ -21,7 +21,7 @@ function Materials() {
   const { settings } = useSettings();
   const [query, setQuery] = useState("");
   const [cat, setCat] = useState<MaterialCategory | "all">("all");
-  const [selectedId, setSelectedId] = useState(MATERIALS[0].id);
+  const [selectedId, setSelectedId] = useState("steel-1020");
 
   const list = useMemo(
     () =>
@@ -31,7 +31,7 @@ function Materials() {
       ),
     [query, cat],
   );
-  const selected = MATERIALS.find((m) => m.id === selectedId) ?? MATERIALS[0];
+  const selected = MATERIALS.find((m) => m.id === selectedId) ?? MATERIALS[0]!;
   const fmt = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: settings.precision });
 
   return (
