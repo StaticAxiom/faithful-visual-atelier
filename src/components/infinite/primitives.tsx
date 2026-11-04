@@ -30,9 +30,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(({ className, v
 Button.displayName = "Button";
 
 interface PanelProps extends HTMLAttributes<HTMLDivElement> {
-  label?: string;
-  code?: string;
-  actions?: ReactNode;
+  label?: string | undefined;
+  code?: string | undefined;
+  actions?: ReactNode | undefined;
 }
 
 /** Bordered instrument panel with an optional mono header strip. */
@@ -54,7 +54,7 @@ export function Panel({ label, code, actions, className, children, ...props }: P
 }
 
 export function PageHeader({ index, title, description, actions }: {
-  index: string; title: string; description?: string; actions?: ReactNode;
+  index: string; title: string; description?: string | undefined; actions?: ReactNode | undefined;
 }) {
   return (
     <div className="flex flex-col gap-4 border-b border-border pb-6 md:flex-row md:items-end md:justify-between animate-rise">
@@ -68,7 +68,7 @@ export function PageHeader({ index, title, description, actions }: {
   );
 }
 
-export function Readout({ label, value, unit }: { label: string; value: ReactNode; unit?: string }) {
+export function Readout({ label, value, unit }: { label: string; value: ReactNode; unit?: string | undefined }) {
   return (
     <div className="flex flex-col gap-1">
       <span className="label-mono">{label}</span>
@@ -95,7 +95,7 @@ export function Tag({ children, tone = "neutral" }: { children: ReactNode; tone?
   );
 }
 
-export function EmptyState({ title, description, action }: { title: string; description: string; action?: ReactNode }) {
+export function EmptyState({ title, description, action }: { title: string; description: string; action?: ReactNode | undefined }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
       <div className="grid size-10 place-items-center rounded-sm border border-dashed border-border-strong font-mono text-xs text-subtle">∅</div>
