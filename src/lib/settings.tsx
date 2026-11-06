@@ -26,6 +26,22 @@ export const DEFAULT_SETTINGS: Settings = {
 
 export const SETTINGS_KEY = "infinite.settings.v1";
 
+export function validateSettings(raw: unknown): boolean {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return false;
+  const r = raw as Record<string, unknown>;
+  return Object.entries(r).every(([key, value]) => {
+    switch (key) {
+      case "units": return value === "SI" || value === "imperial";
+      case "temperature": return value === "K" || value === "C" || value === "F";
+      case "density": return value === "comfortable" || value === "compact";
+      case "precision": return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 6 && Number.isInteger(value);
+      case "reduceMotion": case "showGrid": return typeof value === "boolean";
+      case "researcherName": return typeof value === "string" && value.length <= 60;
+      default: return true;
+    }
+  });
+}
+
 /** Merge unknown stored data onto defaults, discarding invalid fields. */
 export function parseSettings(raw: unknown): Settings {
   const s = { ...DEFAULT_SETTINGS };
@@ -52,7 +68,7 @@ interface Ctx {
 const SettingsContext = createContext<Ctx | null>(null);
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
-  const [settings, setSettings, loaded] = useLocalStorage(SETTINGS_KEY, DEFAULT_SETTINGS, parseSettings);
+  const [settings, setSettings, loaded] = useLocalStorage(SETTINGS_KEY, DEFAULT_SETTINGS, parseSettings, validateSettings);
 
   useEffect(() => {
     const el = document.documentElement;

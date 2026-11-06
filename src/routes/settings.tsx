@@ -7,6 +7,8 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/settings")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Settings — INFINITE" },
       { name: "description", content: "Configure units, display precision and interface preferences for INFINITE." },
       { property: "og:title", content: "Settings — INFINITE" },

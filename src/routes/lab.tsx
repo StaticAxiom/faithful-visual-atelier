@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/lab")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Laboratory — INFINITE" },
       { name: "description", content: "The INFINITE experimental laboratory workspace. Experiments arrive in a later phase." },
       { property: "og:title", content: "Laboratory — INFINITE" },

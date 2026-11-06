@@ -4,6 +4,8 @@ import { PageHeader, Panel, Tag } from "@/components/infinite/primitives";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "About — INFINITE" },
       { name: "description", content: "The vision, philosophy and technical direction behind INFINITE, an open-world scientific sandbox." },
       { property: "og:title", content: "About — INFINITE" },

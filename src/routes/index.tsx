@@ -7,6 +7,8 @@ import { MATERIALS } from "@/data/materials";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "INFINITE — Open-world scientific sandbox" },
       { name: "description", content: "Explore, measure and build in INFINITE, an open-world scientific sandbox. Phase 1 interface prototype." },
       { property: "og:title", content: "INFINITE — Open-world scientific sandbox" },

@@ -2,13 +2,15 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Plus, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button, EmptyState, inputStyles, PageHeader, Panel, Tag } from "@/components/infinite/primitives";
-import { createNote, entryCode, NOTES_KEY, parseNotes, parseTags, type Note } from "@/lib/notes";
+import { createNote, EMPTY_NOTEBOOK, NOTES_KEY, parseNotebook, validateNotebook, parseTags, type Note } from "@/lib/notes";
 import { useLocalStorage } from "@/lib/use-local-storage";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/notebook")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Scientific notebook — INFINITE" },
       { name: "description", content: "Record observations, hypotheses and results in your INFINITE notebook." },
       { property: "og:title", content: "Scientific notebook — INFINITE" },
@@ -21,7 +23,8 @@ export const Route = createFileRoute("/notebook")({
 const fmtDate = (t: number) => new Date(t).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 
 function Notebook() {
-  const [notes, setNotes, loaded] = useLocalStorage<Note[]>(NOTES_KEY, [], parseNotes);
+  const [notebook, setNotebook, loaded] = useLocalStorage(NOTES_KEY, EMPTY_NOTEBOOK, parseNotebook, validateNotebook);
+  const notes = notebook.notes;
   const [activeId, setActiveId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -29,18 +32,17 @@ function Notebook() {
   const ordered = useMemo(() => [...notes].sort((a, b) => b.updatedAt - a.updatedAt), [notes]);
   const visible = ordered.filter((n) => (n.title + n.body + n.tags.join(" ")).toLowerCase().includes(query.toLowerCase()));
   const active = notes.find((n) => n.id === activeId) ?? null;
-  const byCreation = useMemo(() => [...notes].sort((a, b) => a.createdAt - b.createdAt).map((n) => n.id), [notes]);
 
   const add = () => {
-    const n = createNote(Date.now(), crypto.randomUUID());
-    setNotes((prev) => [...prev, n]);
+    const n = createNote(Date.now(), crypto.randomUUID(), notebook.nextNumber);
+    setNotebook((prev) => ({ notes: [...prev.notes, n], nextNumber: prev.nextNumber + 1 }));
     setActiveId(n.id);
     setConfirmDelete(false);
   };
   const patch = (id: string, p: Partial<Note>) =>
-    setNotes((prev) => prev.map((n) => (n.id === id ? { ...n, ...p, updatedAt: Date.now() } : n)));
+    setNotebook((prev) => ({ ...prev, notes: prev.notes.map((n) => (n.id === id ? { ...n, ...p, updatedAt: Date.now() } : n)) }));
   const remove = (id: string) => {
-    setNotes((prev) => prev.filter((n) => n.id !== id));
+    setNotebook((prev) => ({ ...prev, notes: prev.notes.filter((n) => n.id !== id) }));
     setActiveId(null);
     setConfirmDelete(false);
   };
@@ -51,7 +53,7 @@ function Notebook() {
         index="03"
         title="Notebook"
         description="Observations and results. Entries are stored in this browser only."
-        actions={<Button variant="primary" onClick={add}><Plus /> New entry</Button>}
+        actions={<Button variant="primary" disabled={!loaded} onClick={add}><Plus /> New entry</Button>}
       />
 
       <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
@@ -76,7 +78,7 @@ function Notebook() {
                     className={cn("flex w-full flex-col gap-1 px-4 py-3 text-left transition-colors hover:bg-surface-raised", n.id === activeId && "bg-surface-raised")}
                   >
                     <span className="flex items-center justify-between font-mono text-[10px] text-subtle">
-                      <span className={n.id === activeId ? "text-signal" : ""}>{entryCode(byCreation.indexOf(n.id))}</span>
+                       <span className={n.id === activeId ? "text-signal" : ""}>{n.code}</span>
                       {fmtDate(n.updatedAt)}
                     </span>
                     <span className="truncate text-sm">{n.title || "Untitled entry"}</span>
@@ -89,7 +91,7 @@ function Notebook() {
         </Panel>
 
         <Panel
-          code={active ? entryCode(byCreation.indexOf(active.id)) : undefined}
+          code={active?.code}
           label={active ? "Editing" : "Editor"}
           className={cn(!active && "hidden lg:block")}
           actions={active && (
@@ -140,15 +142,14 @@ function Notebook() {
 }
 
 function TagEditor({ tags, onChange }: { tags: string[]; onChange: (t: string[]) => void }) {
+  // The draft retains delimiters while normalized tags are persisted on every edit.
   const [draft, setDraft] = useState(tags.join(", "));
   return (
     <div className="flex flex-col gap-2">
       <input
         className={inputStyles}
         value={draft}
-        onChange={(e) => setDraft(e.target.value)}
-        onBlur={() => onChange(parseTags(draft))}
-        onKeyDown={(e) => e.key === "Enter" && onChange(parseTags(draft))}
+        onChange={(e) => { setDraft(e.target.value); onChange(parseTags(e.target.value)); }}
         placeholder="Tags, comma separated"
         aria-label="Tags"
       />
