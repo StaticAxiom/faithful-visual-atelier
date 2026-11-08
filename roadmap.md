@@ -8,5 +8,6 @@
 # Phase 2 — Standalone engine planning
 - [x] Gather the Windows development hardware and reported tool setup.
 - [x] Verify library compatibility and propose architecture, risks and the first milestone for approval.
-- [ ] Verify installed tools on the user's Windows PC. Blocker: local command output from the user after plan approval.
-- [ ] Implement the first standalone engine milestone. Blocker: user approval and verified Windows setup; no engine code in the web app.
+- [x] Obtain approval of the standalone engine foundation.
+- [ ] Verify installed tools on the user's Windows PC. Blocker: local command output from the user.
+- [ ] Implement the first standalone engine milestone. Blocker: verified Windows setup; no engine code in the web app.
